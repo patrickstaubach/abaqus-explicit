@@ -189,7 +189,7 @@
       !Substepping stress increments
       ! ------------------------------------
       Delta_stress_0 = matmul(Mstiff0,dstranU)
-      
+       
       ! First approximation of stress increment
       ! ------------------------------------
       Dstress_1 = Dstress_0 + Delta_stress_0
@@ -216,7 +216,7 @@
       !Substepping stress increments
       ! ------------------------------------
       Delta_stress_1 = matmul(Mstiff1,dstranU)
-      
+       
       ! Second improved approximation
       ! ------------------------------------
       stressCorrector = Dstress_0+0.5d0*(Delta_stress_0+Delta_stress_1) !Mid-point-rule
@@ -436,6 +436,7 @@
       !rho**Chi computed once
       ! ------------------------------------
       real(8) :: rhoChi
+      real(8) :: x, xpow, xpow_m1
       !Intermediate vector: LLhat contracted with h_inter_strainD
       ! ------------------------------------
       real(8) :: LLhD(3,3)
@@ -507,9 +508,12 @@
       !This box contains some material specific definitions as defined in the habilitation of Niemunis 
       ! ------------------------------------
 
-      edi = MatP%ed0*exp(-(3.0d0*Stressp/MatP%bauerHs)**MatP%bauerN)
-      eci = MatP%ec0*exp(-(3.0d0*Stressp/MatP%bauerHs)**MatP%bauerN)
-      eii = MatP%ei0*exp(-(3.0d0*Stressp/MatP%bauerHs)**MatP%bauerN)
+      x = 3.0d0*Stressp/MatP%bauerHs
+      xpow = x**MatP%bauerN
+      xpow_m1 = x**(MatP%bauerN-1.0d0)
+      edi = MatP%ed0*exp(-xpow)
+      eci = MatP%ec0*exp(-xpow)
+      eii = MatP%ei0*exp(-xpow)
       
       !In case of epor>eii take special treatment into account according to Niemunis UMAT
       ! ------------------------------------
@@ -547,8 +551,7 @@
       
 
       if(fd.lt.1.0d0) then
-        mtd     = -edi/MatP%bauerHs*MatP%bauerN
-     &          * (3.0d0*Stressp/MatP%bauerHs)**(MatP%bauerN-1.0d0)
+        mtd     = -edi/MatP%bauerHs*MatP%bauerN * xpow_m1
                 
         med     = 1.0d0
         fdq     = -(med*sq3*(1.0d0+epor)
